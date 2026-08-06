@@ -1,6 +1,6 @@
 # Claude Security Skills — Workspace Guidelines
 
-Integrated security review and penetration testing reporting framework for Claude Code. Use these skills to conduct **automated static code analysis (SAST)** and generate **professional penetration testing reports** for TypeScript, Node.js, and GraphQL applications.
+Integrated security review and penetration testing reporting framework for Claude Code. Use these skills to conduct **automated static code analysis (SAST)** and generate **professional penetration testing reports** for TypeScript, Node.js, Python, and GraphQL applications.
 
 ---
 
@@ -20,7 +20,14 @@ Conducts security code review on GraphQL schemas, resolvers, and APIs targeting 
 - **Coverage:** Query DoS, N+1 attacks, field-level auth bypass, IDOR, introspection, error sanitization
 - **Reference:** `.claude/references/graphql-remediation-examples.md` (secure GraphQL patterns)
 
-### 3. pentest-report
+### 3. code-review-python
+Conducts security code review on Python code bases (Django, Flask, FastAPI, Pyramid) covering OWASP Top 10, secrets, cryptography, SQL injection, unsafe deserialization, and architectural security issues.
+
+- **Frameworks:** Django, Flask, FastAPI, Pyramid, SQLAlchemy, Celery
+- **Coverage:** Secrets, SQL injection, command injection, deserialization flaws, CSRF, IDOR, path traversal, rate limiting, cryptography
+- **Reference:** `.claude/references/python-remediation-examples.md` (secure Python patterns)
+
+### 4. pentest-report
 Converts raw security findings, scan logs, and exploitation notes into structured, executive-ready penetration testing reports with CVSS scoring, tiered detail levels, and actionable remediation steps.
 
 - **Workflow:** TIER 1 (standard 6-section report) → TIER 2 (expanded detail for High/Critical findings)
@@ -32,11 +39,12 @@ Converts raw security findings, scan logs, and exploitation notes into structure
 
 When performing a security assessment:
 
-1. **Identify scope:** Target file(s), framework, and deployment context (TypeScript/Node.js/GraphQL).
+1. **Identify scope:** Target file(s), framework, and deployment context (TypeScript/Node.js/Python/GraphQL).
 2. **Run code-review-typescript:** `claude "Review src/api/auth.ts using code-review-typescript"`
-3. **Run code-review-graphql (if applicable):** `claude "Review src/graphql/schema.ts using code-review-graphql"`
-4. **Validate findings:** Cross-reference with remediation patterns in `.claude/references/`.
-5. **Generate pentest report:** Use `/pentest-report` to format findings into a professional report.
+3. **Run code-review-python (if applicable):** `claude "Review src/api/auth.py using code-review-python"`
+4. **Run code-review-graphql (if applicable):** `claude "Review src/graphql/schema.ts using code-review-graphql"`
+5. **Validate findings:** Cross-reference with remediation patterns in `.claude/references/`.
+6. **Generate pentest report:** Use `/pentest-report` to format findings into a professional report.
 
 ---
 
@@ -45,6 +53,7 @@ When performing a security assessment:
 All remediation patterns are centralized in `.claude/references/`:
 
 - **ts-remediation-examples.md** — Secure TypeScript patterns: input validation, safe regex, SQL injection prevention, XSS protection, IDOR fixes, SSRF allowlists, file uploads, rate limiting.
+- **python-remediation-examples.md** — Secure Python patterns: input validation (Pydantic/Marshmallow), SQL injection prevention, unsafe deserialization, command injection, path traversal, cryptography, CSRF protection, IDOR fixes, SSRF prevention, rate limiting.
 - **graphql-remediation-examples.md** — Secure GraphQL patterns: query depth/token limiting, N+1 batching with DataLoader, field-level auth, complexity analysis, error masking.
 
 When recommending fixes, always reference these patterns and cite the specific example that applies.
@@ -53,12 +62,19 @@ When recommending fixes, always reference these patterns and cite the specific e
 
 ## Key Principles
 
-1. **Runtime Validation First** — TypeScript types don't prevent runtime exploits; flag missing runtime validation (Zod/Yup/Valibot).
+### Security Assessment Approach
+1. **Runtime Validation First** — Compile-time type systems (TypeScript types, Python type hints) don't prevent runtime exploits; flag missing runtime validation using schema validators (TypeScript: Zod/Yup/Valibot; Python: Pydantic/Marshmallow).
 2. **Framework Context Matters** — Same pattern may be safe in one framework but dangerous in another.
 3. **OWASP Mapping** — All findings must map to OWASP Top 10 and include CWE references.
-4. **No False Positives** — Only report confirmed exploitable vulnerabilities; ask clarifying questions if unsure.
+4. **Confidence Labeling** — Static analysis can't always confirm runtime exploitability from code alone. Label every finding **Confirmed** (verified exploitable), **Likely** (strong indicators, runtime confirmation would remove doubt), or **Needs Verification** (pattern-matched, requires manual review) — never present a Likely/Needs Verification finding as if it were Confirmed.
 5. **Actionable Remediation** — Every finding includes specific line numbers, vulnerable code, and link to secure pattern.
 6. **CVSS Consistency** — Severity labels must align with CVSS v3.1 scoring; provide justification for score.
+
+### Security Testing Methodology
+1. **Verify & Prove First** — Never assume a vulnerability exists based on code patterns alone. Consistently reproduce the issue before reporting. If you cannot reliably trigger it, verify further.
+2. **Work Incrementally** — Test one hypothesis, finding, or code modification at a time. Bundling multiple changes masks root causes and hides secondary vulnerabilities.
+3. **Address Root Causes, Not Symptoms** — Do not suggest superficial workarounds or temporary patches. Security flaws must be remediated at their source to prevent deeper issues.
+4. **Demand Precision** — Investigate thoroughly before declaring a finding real or a fix complete. Assume nothing, verify cause-and-effect, and eliminate false positives.
 
 ---
 
@@ -78,16 +94,22 @@ When recommending fixes, always reference these patterns and cite the specific e
 
 ```
 .
-├── .claude.md                              # This file: workspace guidelines
-├── README.md                               # User-facing project overview
+├── CLAUDE.md                                  # This file: workspace guidelines
+├── README.md                                  # User-facing project overview
 ├── .claude/
 │   ├── skills/
-│   │   ├── code-review-typescript.md       # TypeScript/Node.js SAST skill
-│   │   ├── code-review-graphql.md          # GraphQL security review skill
-│   │   └── pentest-report.md               # Report generation skill
+│   │   ├── code-review-typescript/
+│   │   │   └── SKILL.md                       # TypeScript/Node.js SAST skill
+│   │   ├── code-review-python/
+│   │   │   └── SKILL.md                       # Python security review skill
+│   │   ├── code-review-graphql/
+│   │   │   └── SKILL.md                       # GraphQL security review skill
+│   │   └── pentest-report/
+│   │       └── SKILL.md                       # Report generation skill
 │   └── references/
-│       ├── ts-remediation-examples.md      # TypeScript secure patterns
-│       └── graphql-remediation-examples.md # GraphQL secure patterns
+│       ├── ts-remediation-examples.md         # TypeScript secure patterns
+│       ├── python-remediation-examples.md     # Python secure patterns
+│       └── graphql-remediation-examples.md    # GraphQL secure patterns
 ```
 
 ---
@@ -99,6 +121,7 @@ All skills use standardized output structure:
 ```
 ### [SEVERITY: <Level>] <Vulnerability Name>
 
+- **Confidence:** <Confirmed / Likely / Needs Verification>
 - **OWASP Category:** <Category>
 - **CWE / Compliance:** <CWE reference>
 - **File / Location:** `<file>:<line>`

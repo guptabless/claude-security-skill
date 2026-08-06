@@ -6,11 +6,12 @@ A comprehensive security review framework for conducting automated static applic
 
 ## Overview
 
-This toolkit provides **3 standalone Claude Code skills** for security professionals. Use them independently based on your needs:
+This toolkit provides **4 standalone Claude Code skills** for security professionals. Use them independently based on your needs:
 
 | Skill | Purpose | Use When |
 |-------|---------|----------|
 | **code-review-typescript** | Automated security code review for TypeScript/JavaScript | Reviewing Node.js, Express, Next.js, NestJS applications |
+| **code-review-python** | Automated security code review for Python codebases | Reviewing Django, Flask, FastAPI, SQLAlchemy applications |
 | **code-review-graphql** | Specialized GraphQL schema & resolver security review | Auditing GraphQL APIs for DoS, auth bypass, introspection leaks |
 | **pentest-report** | Convert raw findings into structured penetration testing reports | Formatting security assessment results for stakeholders |
 
@@ -20,22 +21,25 @@ This toolkit provides **3 standalone Claude Code skills** for security professio
 
 ### Installation
 
-Copy the `.claude/skills/` directory to your project:
+Copy the `.claude/` directory to your project:
 
 ```bash
-# Option 1: Direct copy
-cp -r .claude/skills/ your-project/.claude/
+# Option 1: Copy entire .claude directory (recommended)
+cp -r .claude/ your-project/.claude/
 
-# Option 2: Individual skills
-cp .claude/skills/code-review-typescript.md your-project/.claude/skills/
-cp .claude/skills/code-review-graphql.md your-project/.claude/skills/
-cp .claude/skills/pentest-report.md your-project/.claude/skills/
+# Option 2: Copy individual skill directories
+cp -r .claude/skills/code-review-typescript your-project/.claude/skills/
+cp -r .claude/skills/code-review-python your-project/.claude/skills/
+cp -r .claude/skills/code-review-graphql your-project/.claude/skills/
+cp -r .claude/skills/pentest-report your-project/.claude/skills/
+
+# Copy remediation references
+cp -r .claude/references/ your-project/.claude/
 ```
 
-Copy the remediation reference:
-
+Also copy the workspace guidelines file:
 ```bash
-cp -r .claude/references/ your-project/.claude/
+cp CLAUDE.md your-project/
 ```
 
 ### Usage Examples
@@ -43,6 +47,11 @@ cp -r .claude/references/ your-project/.claude/
 **Review TypeScript code for security issues:**
 ```
 claude "Review src/api/auth.ts using code-review-typescript"
+```
+
+**Review Python code for security issues:**
+```
+claude "Review src/api/auth.py using code-review-python"
 ```
 
 **Audit GraphQL schema:**
@@ -61,23 +70,30 @@ claude "Review src/graphql/schema.ts using code-review-graphql"
 
 ```text
 .
+├── CLAUDE.md                                  # Workspace guidelines
 ├── README.md
 ├── .gitignore
 ├── .claude/
 │   ├── skills/
-│   │   ├── code-review-typescript.md       # OWASP Top 10, secrets, cryptography, ReDoS
-│   │   ├── code-review-graphql.md          # Query complexity, N+1 attacks, auth bypass
-│   │   └── pentest-report.md               # CVSS scoring, tier-based reporting
+│   │   ├── code-review-typescript/
+│   │   │   └── SKILL.md                       # OWASP Top 10, secrets, cryptography, ReDoS
+│   │   ├── code-review-python/
+│   │   │   └── SKILL.md                       # SQL injection, deserialization, CSRF, IDOR
+│   │   ├── code-review-graphql/
+│   │   │   └── SKILL.md                       # Query complexity, N+1 attacks, auth bypass
+│   │   └── pentest-report/
+│   │       └── SKILL.md                       # CVSS scoring, tier-based reporting
 │   └── references/
-│       ├── ts-remediation-examples.md      # TypeScript secure patterns
-│       └── graphql-remediation-examples.md # GraphQL secure patterns
+│       ├── ts-remediation-examples.md         # TypeScript secure patterns
+│       ├── python-remediation-examples.md     # Python secure patterns
+│       └── graphql-remediation-examples.md    # GraphQL secure patterns
 ```
 
 ---
 
 ## What Each Skill Does
 
-### code-review-typescript.md
+### code-review-typescript
 
 **Coverage:**
 - Hardcoded secrets & API keys
@@ -95,7 +111,27 @@ claude "Review src/graphql/schema.ts using code-review-graphql"
 
 ---
 
-### code-review-graphql.md
+### code-review-python
+
+**Coverage:**
+- Hardcoded secrets & API keys
+- Insecure cryptography (MD5, SHA1, random module)
+- Unsafe deserialization (pickle, yaml.load)
+- SQL injection & NoSQL injection
+- Command injection (os.system, subprocess shell=True)
+- Path traversal in file operations
+- Dynamic code execution (eval, exec)
+- CSRF token validation (Flask-WTF, Django)
+- Authentication & authorization checks
+- IDOR & broken object-level authorization
+- SSRF & unsafe URL fetching
+- Rate limiting on sensitive endpoints
+
+**Output:** Structured findings with OWASP categories, CWE references, severity levels, and links to Python-specific remediation examples.
+
+---
+
+### code-review-graphql
 
 **Coverage:**
 - Query depth & complexity attacks
@@ -111,7 +147,7 @@ claude "Review src/graphql/schema.ts using code-review-graphql"
 
 ---
 
-### pentest-report.md
+### pentest-report
 
 **Workflow:**
 

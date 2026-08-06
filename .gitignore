@@ -11,8 +11,6 @@ Thumbs.db
 
 # Node (if applicable)
 node_modules/
-package-lock.json
-yarn.lock
 
 # Python (if applicable)
 __pycache__/

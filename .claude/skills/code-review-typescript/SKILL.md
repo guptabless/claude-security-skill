@@ -90,6 +90,7 @@ For every identified finding, structure your output strictly as follows:
 
 ### [SEVERITY: Critical / High / Medium / Low / Info] <Vulnerability Name>
 
+- **Confidence:** <Confirmed / Likely / Needs Verification>
 - **OWASP Category:** <e.g., A03:2021-Injection | A02:2021-Cryptographic Failures>
 - **CWE / Compliance:** <e.g., CWE-89 | CWE-798 | PCI-DSS v4.0 6.2.4>
 - **File / Location:** `<file_path>:<line_number>`
@@ -115,5 +116,5 @@ For every identified finding, structure your output strictly as follows:
 1. **Runtime Validation First:** TypeScript types are compile-time only. Flag missing *runtime* validation on all external input.
 2. **Framework Context Matters:** Same pattern may be safe in one framework context but dangerous in another.
 3. **Link to Remediation:** Always reference `.claude/references/ts-remediation-examples.md` for secure coding patterns.
-4. **No False Positives:** Only report confirmed exploitable vulnerabilities, not theoretical issues.
+4. **Confidence Labeling:** Static analysis can't always confirm runtime exploitability from code alone. Label each finding **Confirmed**, **Likely**, or **Needs Verification** rather than asserting exploitability you haven't tested.
 5. **Actionable Findings:** Each finding should include specific line numbers, code snippets, and clear remediation steps.
